@@ -51,8 +51,9 @@
 
     <div class="steps">
       <div class="step">
-        <strong>1. Preview the Dashboard</strong>
-        Click <b>Try Demo Data</b> below to instantly see how the charts and tables work.
+       <strong>1. Scan Live Network</strong> Click <b>Scan Live Network</b> below to pull real-time Monero mainnet blocks (or click <b>Try Demo Data</b> for a preview).
+        <!--  <strong>1. Preview the Dashboard</strong>
+        Click <b>Try Demo Data</b> below to instantly see how the charts and tables work. -->
       </div>
       <div class="step">
         <strong>2. Scan Real Blocks (Optional)</strong>
@@ -65,7 +66,8 @@
     </div>
 
     <div class="controls">
-      <button onclick="loadSample()">Try Demo Data</button>
+     <button onclick="scanLive()">Scan Live Network</button>
+       <button class="secondary" onclick="loadSample()">Try Demo Data</button>
       <label class="btn secondary">
         Upload Your JSON Report
         <input type="file" id="fileInput" accept=".json" onchange="handleFile(event)" />
@@ -188,6 +190,22 @@
       document.getElementById("statusBadge").textContent = statusText;
       document.getElementById("dashboard").classList.remove("hidden");
     }
+  const API_HOST = "monero-decoy-analyzer-production.up.railway.app";
+  const API_URL = "https://" + API_HOST + "/api/latest";
+
+  async function scanLive() {
+    const statusBadge = document.getElementById("statusBadge");
+    statusBadge.textContent = "Scanning live Monero blocks...";
+    try {
+      const res = await fetch(API_URL);
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      render(data, "Live Mainnet Scan");
+    } catch (err) {
+      statusBadge.textContent = "Live scan failed — try again or use Demo Data";
+      alert(err.message || "Live scan failed");
+    }
+  }
 
     function loadSample() { render(SAMPLE, "Viewing Demo Data"); }
     function handleFile(e) {
